@@ -53,3 +53,13 @@ python -I -B verify.py --bin /path/to/lean-4.36.0/bin
 > 本研究通过人机协作完成。核心数学证明与 Lean 4 形式化**主要由 AI 系统（GPT-6.3-Astra，经由 Dots 与 Codex）完成**，纯基于 Mathlib。**Gemini 4 Neon**（Antigravity）协助完成了顶层声明与公理审计、复验包封装、中英文论文修订与仓库整理。人类作者负责选题、工作流编排、独立复验与学术诚信审核，并对公开发布的成果承担责任。
 
 感谢 **Lean 4.36.0** 与 **Mathlib**（`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`）。
+
+
+---
+
+## `v2.0.0` 升级：完整短素窗推论（`Artin.short_window`）
+
+- **`Artin.sparse_pools`**（核心定理，17 个模块）：仍保持 **100% 纯 Mathlib 无条件**，零外部仓库。
+- **`Artin.short_window`**（短素窗推论，$H \ge X^{7/12+\varepsilon}$，中心替换为 $\mathcal{A}\pi_I$）：在 `v2.0.0` 中已完整形式化并通过空环境 `leanchecker --from-export` 验签（`window/artin-window.jsonl`，4,549,066,375 字节，178,352 条定理，传递公理严格为 `{Classical.choice, Quot.sound, propext}`）。
+- **诚实依赖说明**：Lean 端短窗推论同时给出显式前提归约定理 `Artin.short_window_of_ap`（9 模块），以及调用社区形式化的 `lsernau/grh-lean`（`LFunction_eq_zero_re`）与 Goldbach `GrhProgressionError` 闭合的 `Artin.short_window`；这与论文正文使用无条件 Timofeev 短区间定理的证明路线不同。
+- **跨平台完整核包**：`ArtinFullWindow-4.36.0.zip`（725.03 MB，零可执行文件，SHA-256 `60e5b09019c0c96727c653330f8875ee2c4da11c8b5a2c756f7ed75382173f50`），运行 `python -I -B window/verify_window.py --bin /path/to/lean-4.36.0/bin` 即可离线复验。

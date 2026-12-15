@@ -40,7 +40,7 @@ the selected primes.
 
 \smallskip
 \noindent\textbf{Verification status and attribution.}
-Theorem~\ref{thm:pool} (the core sparse-pool Artin theorem at the short base scale $\log Y\ge K(\log\log X)^2/\log\log\log X$, with explicit $K=1+100{,}000(C+2D)/\delta$ and exception constant $11$) has been unconditionally formalized in \textbf{Lean~4.36.0} directly over Mathlib with no external analytic number theory repositories (17 modules, 119 declarations, 107 theorems, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The exported 25,508-theorem closure passes standalone empty-environment \texttt{leanchecker --from-export} replay (Appendix~\ref{app:lean}). Corollary~\ref{cor:window} (replacing the exact pool center by $\mathcal{A}\pi_I$ on complete short windows via Timofeev's theorem) remains a paper-level consequence.
+Theorem~\ref{thm:pool} (the core sparse-pool Artin theorem at the short base scale $\log Y\ge K(\log\log X)^2/\log\log\log X$, with explicit $K=1+100{,}000(C+2D)/\delta$ and exception constant $11$) has been unconditionally formalized in \textbf{Lean~4.36.0} directly over Mathlib with no external analytic number theory repositories (17 modules, 119 declarations, 107 theorems, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The exported 25,508-theorem closure passes standalone empty-environment \texttt{leanchecker --from-export} replay (Appendix~\ref{app:lean}). In \textbf{v2.0.0}, Corollary~\ref{cor:window} (\texttt{Artin.short\_window}, replacing the pool center by $\mathcal{A}\pi_I$ on complete short windows $H\ge X^{7/12+\varepsilon}$) has also been formalized in Lean~4.36.0 via the community-formalized \texttt{lsernau/grh-lean} (\texttt{LFunction\_eq\_zero\_re}) and Goldbach \texttt{GrhProgressionError} modules (178,352 exported theorem records, zero custom axioms), alongside the explicit conditional reduction \texttt{Artin.short\_window\_of\_ap}; note that this Lean route differs from the unconditional Timofeev route in the paper text.
 
 \smallskip\noindent
 This work was conducted through human--AI collaboration. The core mathematical proof and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) over Mathlib. Gemini~4~Neon (Antigravity) assisted with independent top-level statement/axiom auditing, verification-kit packaging, manuscript editing, and the Chinese edition. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
@@ -281,6 +281,10 @@ A clean rebuild and whole-project audit (\texttt{WholeAudit.log}: 17 modules, 11
 \texttt{\scriptsize 8c1a03f311983fc8c2b9a156856be03fabb5e1395763b5dc11dc6491bddaa468}
 \item Offline bundle \texttt{ArtinSparsePools-4.36.0.zip} (34,267,160 bytes) SHA-256:\\
 \texttt{\scriptsize 4ab7e6ebf09a29f2d743e83e2c4eb578c7d419cb837f789983a76a0ec90a0aa1}
+\item \textbf{v2.0.0 Short-window closure} \texttt{window/artin-window.jsonl} (4,549,066,375 bytes, 178,352 theorem records; target \texttt{Artin.short\_window}, using community \texttt{lsernau/grh-lean} and Goldbach \texttt{GrhProgressionError}, axioms strictly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$) SHA-256:\\
+\texttt{\scriptsize bd29e8fdfe26b6b2a2cdf60e1363020264162b38023882128b1e5850ff44fce9}
+\item \textbf{v2.0.0 Full cross-platform bundle} \texttt{ArtinFullWindow-4.36.0.zip} (725.03~MB, zero binaries) SHA-256:\\
+\texttt{\scriptsize 60e5b09019c0c96727c653330f8875ee2c4da11c8b5a2c756f7ed75382173f50}
 \end{itemize}
 \endgroup
 

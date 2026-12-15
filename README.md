@@ -5,7 +5,7 @@
 [![Pure Mathlib](https://img.shields.io/badge/Dependencies-Pure%20Mathlib-informational.svg)](#verification-summary)
 [![License](https://img.shields.io/badge/License-Apache--2.0-lightgrey.svg)](LICENSE)
 
-> [中文说明 (README_zh.md)](README_zh.md) · [English Paper PDF (7 pages)](paper/artin_sparse_pools_paper.pdf) · [中文译本 PDF (4 pages)](paper/artin_sparse_pools_paper_zh.pdf) · [Verification Guide](verify/AGENT_VERIFY_GUIDE.md)
+> [中文说明 (README_zh.md)](README_zh.md) · [English Paper PDF (8 pages)](paper/artin_sparse_pools_paper.pdf) · [中文译本 PDF (4 pages)](paper/artin_sparse_pools_paper_zh.pdf) · [Verification Guide](verify/AGENT_VERIFY_GUIDE.md)
 
 An unconditional, **pure-Mathlib Lean 4.36.0** formalization and self-contained manuscript establishing an average Artin primitive-root theorem over **arbitrary sparse prime pools** $|\mathcal{P}| \ge X^\delta$ in $(X, 2X]$, at the ultra-short base scale $\log Y \ge K (\log\log X)^2 / \log\log\log X$, with bases optionally restricted to any arithmetic progression of polylogarithmic modulus $d \le (\log X)^C$.
 
@@ -28,7 +28,7 @@ is at most $11\,(Y/d)\,L^{-D}$.
 - **Arbitrary sparse prime pools** ($|\mathcal{P}| \ge X^\delta$): unlike Klurman–Shparlinski–Teräväinen (BLMS 2025, Theorem 1.1), which handles all primes in an initial segment $[1, X]$, Theorem 1 applies to any preselected sparse subset of primes in $(X, 2X]$ without any divisor-size assumption on $p-1$, centered at the exact pool density $\sum_{p \in \mathcal{P}} \varphi(p-1)/(p-1)$.
 - **Self-contained smooth/rough base retention**: avoids directly substituting KST's (3.1) into (1.6) at modulus limit $X^2$ (where the printed exponent would degrade to $\ell^2$ rather than $\ell^2/m$), instead discarding a tiny base subset upfront via Rankin's trick and applying the primitive multiplicative large sieve on the rough part.
 - **Zero external analytic number theory repos**: formalized in just **17 modules** purely over standard Mathlib (zero Siegel theorem, zero external repositories).
-- **Paper-level Corollary 2**: on complete short prime windows $(X, X+H]$ with $H \ge X^{7/12+\varepsilon}$, combining Theorem 1 with Timofeev's short-interval prime distribution theorem replaces the pool center by $\mathcal{A}\pi_I$ (paper-only in `v1.0.0`).
+- **Corollary 2 (`Artin.short_window`, formalized in `v2.0.0`)**: on complete short prime windows $(X, X+H]$ with $H \ge X^{7/12+\varepsilon}$, replaces the exact pool center by $\mathcal{A}\pi_I$. In Lean 4.36.0 this is formalized both as an explicit conditional reduction (`Artin.short_window_of_ap`, 9 modules) and as a fully closed theorem (`Artin.short_window`, 178,352 exported theorem entries in `ArtinFullWindow-4.36.0.zip`) using community-formalized `lsernau/grh-lean` (`LFunction_eq_zero_re`) and Goldbach `GrhProgressionError` (distinct from the paper's unconditional Timofeev route).
 
 ---
 
@@ -73,7 +73,7 @@ See [`verify/AGENT_VERIFY_GUIDE.md`](verify/AGENT_VERIFY_GUIDE.md) for complete 
 ## Verification Summary & Honest Boundaries
 
 - **Proof corpus**: 17 pure-Mathlib modules, 119 declarations, 107 theorems; zero `sorry`, zero `admit`, zero custom axioms, zero `native_decide`, zero external repositories.
-- **Scope boundary (`v1.0.0`)**: Theorem 1 (`Artin.sparse_pools`) is fully formalized in Lean 4.36.0; Corollary 2 (replacing the exact pool center by $\mathcal{A}\pi_I$ on complete short windows $H \ge X^{7/12+\varepsilon}$ via Timofeev's theorem) is proved in the paper only and not yet included in the `v1.0.0` Lean export.
+- **Scope boundary (`v2.0.0`)**: Theorem 1 (`Artin.sparse_pools`) is 100% pure Mathlib (17 modules, `ArtinSparsePools-4.36.0.zip`). Corollary 2 (`Artin.short_window`) is now also verified in Lean 4.36.0 (`ArtinFullWindow-4.36.0.zip`, 725.03 MB, binary-free, SHA-256 `60e5b09019c0c96727c653330f8875ee2c4da11c8b5a2c756f7ed75382173f50`, 178,352 theorem records, standard 3 axioms), using community `lsernau/grh-lean` (`LFunction_eq_zero_re`) + Goldbach `GrhProgressionError` (plus explicit reduction `Artin.short_window_of_ap`), whereas the paper manuscript uses Timofeev's unconditional short-interval theorem.
 - **Exceptional bases**: The exceptional base set may depend on the chosen prime pool $\mathcal{P}$; no fixed-base assertion is made.
 
 ---
