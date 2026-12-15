@@ -1,0 +1,310 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\B}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dilog}{\operatorname{Li}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\title{Primitive roots in sparse prime families at a short base scale}
+\author{Research manuscript --- Unconditional Lean 4.36.0 Formalization}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For any fixed $\delta>0$ we obtain an average Artin estimate
+over an arbitrary family of at least $X^\delta$ primes
+in $(X,2X]$. The bases are taken from an initial interval
+of length as short as
+$\exp(C(\log\log X)^2/\log\log\log X)$, and may be restricted
+to a progression of polylogarithmic modulus. The center is
+the exact sum of primitive-root densities over the prime family.
+The proof uses a character estimate on a common retained set
+of bases and a truncated inclusion--exclusion for the primitive-root
+indicator. The truncation avoids a divisor-size assumption on
+the selected primes.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Verification status and attribution.}
+Theorem~\ref{thm:pool} (the core sparse-pool Artin theorem at the short base scale $\log Y\ge K(\log\log X)^2/\log\log\log X$, with explicit $K=1+100{,}000(C+2D)/\delta$ and exception constant $11$) has been unconditionally formalized in \textbf{Lean~4.36.0} directly over Mathlib with no external analytic number theory repositories (17 modules, 119 declarations, 107 theorems, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The exported 25,508-theorem closure passes standalone empty-environment \texttt{leanchecker --from-export} replay (Appendix~\ref{app:lean}). Corollary~\ref{cor:window} (replacing the exact pool center by $\mathcal{A}\pi_I$ on complete short windows via Timofeev's theorem) remains a paper-level consequence.
+
+\smallskip\noindent
+This work was conducted through human--AI collaboration. The core mathematical proof and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) over Mathlib. Gemini~4~Neon (Antigravity) assisted with independent top-level statement/axiom auditing, verification-kit packaging, manuscript editing, and the Chinese edition. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
+
+
+\section{Statement and comparison}
+
+Write
+\[
+ L=\log X,\qquad \ell=\log L,\qquad m=\log\ell,\qquad V=\ell^2/m.
+\]
+If $\Pp\subset(X,2X]$ is a set of primes, set
+\[
+ I_p(a)=\one_{\{a\bmod p\text{ is a primitive root}\}},\quad
+ N_{\Pp}(a)=\sum_{p\in\Pp} I_p(a),\quad
+ B_p=\frac{\varphi(p-1)}{p-1},\quad
+ B_{\Pp}=\sum_{p\in\Pp}B_p.
+\]
+
+\begin{theorem}\label{thm:pool}
+Fix $D\ge1$, $C\ge0$, and $0<\delta<1$. There is a constant
+$K=K(D,C,\delta)>0$ such that, for all sufficiently large $X$,
+every real $\exp(KV)\le Y\le X/2$ and every prime set
+$\Pp\subset(X,2X]$ with $|\Pp|\ge X^\delta$ satisfy the following.
+For every positive integer $d\le L^C$ and every class $c\bmod d$,
+apart from $O_{D,C,\delta}((Y/d)L^{-D})$ integers
+$1\le a\le Y$ in that class, one has
+\[
+        |N_{\Pp}(a)-B_{\Pp}|\le |\Pp|L^{-D}.
+\]
+There is no coprimality hypothesis on $c$. The exceptional bases
+may depend on the chosen prime set.
+\end{theorem}
+
+For the prime set consisting of all primes in an initial segment,
+Klurman, Shparlinski and Ter\"av\"ainen \cite[Theorem~1.1]{KST}
+give an estimate with center $\A\pi(X)$, where $\A$ is the Artin
+constant, at the same order of base length. The arbitrary-set
+statement above takes its center from the chosen prime set:
+it neither assumes that its primes have a typical $p-1$ nor
+replaces their primitive-root densities by a universal constant.
+The proof does not use the result of \cite{KST} as an input.
+In particular the high-moment argument below has a stronger
+pointwise target on a retained set of bases, and the weights
+arising from the truncation are handled directly. In contrast
+to the fixed-base formulation in the separately released
+OpenAI manuscript \cite{OAI029}, we average over varying
+bases. No assertion is made about a prescribed fixed base,
+or about a single set of good bases valid for all prime
+families chosen in hindsight. The fixed-base manuscript is
+not used in the proof.
+
+\input{ArtinCharacterInput}
+
+\section{The primitive-root sieve}
+
+For a fixed prime $p$, let $\mathcal R_p$ denote the distinct
+prime divisors of $p-1$. Work on $G_p=(\Z/p\Z)^\times$,
+with uniform average denoted by $\E_p$. For $r\in\mathcal R_p$,
+put $x_r(a)=\one_{\{a\text{ is an }r\text{th power in }G_p\}}$.
+By cyclicity, $I_p(a)=\prod_{r\in\mathcal R_p}(1-x_r(a))$ on this group.
+If $S\subseteq\mathcal R_p$ and $e=\prod_{r\in S}r$, then
+\begin{equation}\label{eq:subgroup}
+ \prod_{r\in S}x_r(a)=\one_{\{a\in G_p^e\}}
+      =\frac1e\sum_{\substack{\chi\bmod p\\\chi^e=\chi_0}}\chi(a).
+\end{equation}
+Here the empty product is $1$. Indeed, in generator coordinates
+the event on the left is divisibility of the exponent by every
+$r\in S$, hence by $e$; the last expression is the sum over
+the characters of the quotient of order $e$. Formula
+\eqref{eq:subgroup} shows that each intersection has
+character-coefficient $\ell^1$ norm $1$ and mean $1/e$.
+
+Fix $B=10+3D+C$ and take the \emph{even} integer
+$J=2\lceil8B\ell/m\rceil$. Put
+\[
+ U_p=\sum_{\substack{S\subseteq\mathcal R_p\\|S|\le J}}
+          (-1)^{|S|}\prod_{r\in S}x_r,\qquad
+ V_p=\sum_{\substack{S\subseteq\mathcal R_p\\|S|=J+1}}
+                \prod_{r\in S}x_r .
+\]
+Pointwise the two adjacent Bonferroni bounds give
+\begin{equation}\label{eq:bonf}
+ U_p-V_p \le I_p\le U_p,\qquad U_p,V_p\ge0.
+\end{equation}
+When $J$ exceeds $|\mathcal R_p|$, the missing sums are empty,
+and the same inequalities apply.
+
+We record bounds that hold even for a prime selected to have
+many small divisors of $p-1$. By Mertens' prime reciprocal
+estimate and $|\mathcal R_p|\le \log(2X)/\log 2$,
+\[
+ \mu_p:=\sum_{r\in\mathcal R_p}\frac1r
+   \le \sum_{r\le L^2,\ r\ {\rm prime}}\frac1r
+             +\frac{\log(2X)}{L^2\log2}\le 3m
+\]
+for sufficiently large $X$. By \eqref{eq:subgroup} the mean
+of $V_p$ is bounded by $\mu_p^{J+1}/(J+1)!$.
+Since $\log((J+1)/(3em))\ge m/2$ for large $X$, it follows
+that
+\begin{equation}\label{eq:gap}
+ \E_p V_p\le L^{-8B},\qquad
+ 0\le \E_p U_p-B_p\le L^{-8B}.
+\end{equation}
+The second assertion uses $\E_p I_p=B_p$. Both character
+coefficient $\ell^1$ norms are at most
+\begin{equation}\label{eq:coeff}
+ (1+|\mathcal R_p|)^{J+1}\ \le\ \exp(40B V)
+\end{equation}
+for all sufficiently large $X$. The first bound holds by
+encoding a subset as its increasing list padded with an extra
+symbol, and then using the norm $1$ from \eqref{eq:subgroup}.
+For the second bound use $J+1\le 17B\ell/m$ and
+$\log(1+|\mathcal R_p|)\le 2\ell$.
+In contrast, taking the entire character expansion and
+bounding its norm by the divisor count would not give
+\eqref{eq:coeff} uniformly in $p$.
+
+\section{Variance on the retained bases and progression restriction}
+
+Apply Lemma~\ref{lem:char-good} with $A=3B$, $E=200B$,
+and conductor-exception exponent $\eta=\delta/8$. This fixes
+$K$ after $D,C,\delta$ have been fixed. Write $\G$ for the
+retained positive bases and $\B$ for the exceptional moduli
+up to $\lceil4X^2\rceil$. Thus $|\G|\asymp Y$, the discarded
+bases are $O(YL^{-3B})$, and $|\B|\ll X^{\delta/8}$.
+Write $\E_{\G}$ for the uniform average on $\G$.
+
+If $p\notin\B$, the average of either $U_p$ or $V_p$ over
+$\G$ differs from its uniform average on $G_p$ by
+$O(e^{-120BV})$, by \eqref{eq:coeff} and Lemma~\ref{lem:char-good}.
+In fact $\G$ contains only positive integers at most $Y<X<p$,
+so the principal character is identically one on $\G$.
+The same reasoning gives, for distinct $p,q$ with
+$p,q,pq\notin\B$,
+\begin{equation}\label{eq:factor}
+ \E_{\G}\big(F_pF_q\big)
+       = (\E_p F_p)(\E_q F_q)+O(e^{-120BV}),
+       \qquad F_p\in\{U_p,V_p\},\quad F_q\in\{U_q,V_q\}.
+\end{equation}
+To see which character estimate is used, split the product
+characters by whether both are principal, exactly one is
+principal, or neither is principal. The conductor for
+exactly one nonprincipal factor is $p$ or $q$, and that
+factor's values on $\G$ are unchanged by the principal
+factor. If neither is principal the product has conductor
+$pq$, since the two nonprincipal prime-modulus characters
+are primitive and the moduli are coprime. No additional
+discard for non-units is required. The coefficient norm
+of the product is at most $e^{80BV}$.
+
+The bounds \eqref{eq:bonf}--\eqref{eq:gap} give
+$\E_{\G}I_p=B_p+O(L^{-8B})$ when $p\notin\B$.
+For good distinct pairs, use
+\[
+ 0\le U_pU_q-I_pI_q\le V_pU_q+U_pV_q
+\]
+pointwise. The right side has average $O(L^{-8B})$ by
+\eqref{eq:factor} and \eqref{eq:gap}, and
+$\E_{\G}U_pU_q=B_pB_q+O(L^{-8B})$. Consequently
+\[
+ \E_{\G}I_p I_q=B_pB_q+O(L^{-8B})
+          \qquad(p\ne q,\quad p,q,pq\notin\B).
+\]
+The exponential error is smaller than any fixed inverse
+power of $L$ since $V/\ell\to\infty$.
+
+Put $M=|\Pp|$. At most $|\B|$ primes are bad.
+Among ordered pairs with distinct primes, there are at most
+$2M|\B|+2|\B|$ bad pairs: a bad prime conductor affects at
+most $2M$ pairs, and a product of two distinct primes
+specifies just one unordered pair. In the diagonal and
+these exceptional pairs use $0\le I_p,I_pI_q\le1$, not
+the size of a sieve polynomial. Therefore
+\begin{align*}
+ \left|\E_{\G}N_{\Pp}-B_{\Pp}\right|
+       &\ll M L^{-8B}+|\B|,\\
+ \left|\E_{\G}N_{\Pp}^{\,2}-B_{\Pp}^{\,2}\right|
+       &\ll M^2L^{-8B}+M(1+|\B|)+|\B|.
+\end{align*}
+Since $B_{\Pp}\le M$ and $M\ge X^\delta$, these estimates give
+$\E_{\G}|N_{\Pp}-B_{\Pp}|^2\ll M^2L^{-8B}$.
+Chebyshev's inequality and the count of discarded bases
+now bound the number of exceptions on all of $[1,Y]$ by
+\[
+ O\bigl(YL^{-8B+2D}+YL^{-3B}\bigr)
+                  =O_{D,C,\delta}(YL^{-3B}).
+\]
+Restricting this exceptional set to any progression can
+only reduce its size. As $d\le L^C$ and $3B\ge C+D$, it is
+$O_{D,C,\delta}((Y/d)L^{-D})$, proving
+Theorem~\ref{thm:pool}.
+
+The proof also gives the weighted formulation: for deterministic
+weights $0\le w_p\le1$ on the primes of $(X,2X]$, set
+$M=\sum_p w_p$, $N_w(a)=\sum_p w_p I_p(a)$ and
+$B_w=\sum_p w_p B_p$. If $M\ge X^\delta$, then the same conclusion
+holds with error $M L^{-D}$ about $B_w$. Indeed, each good pair is
+now multiplied by $w_pw_q$, with total weight at most $M^2$;
+the diagonal has weight at most $\sum_p w_p^2\le M$, and bad
+conductors account for at most $2M|\B|+2|\B|$ off-diagonal weight.
+The first-moment and exceptional-set estimates are unchanged.
+
+\input{ArtinWindowInput}
+
+\begin{corollary}\label{cor:window}
+Fix $\eps>0$, $D\ge1$ and $C\ge0$. For
+$X^{7/12+\eps}\le H\le X$ and $\exp(KV)\le Y\le X/2$,
+write $\Pp=\{p:X<p\le X+H,\ p\text{ prime}\}$ and
+$\pi_I=|\Pp|$. For every $d\le L^C$ and $c\bmod d$, outside
+$O_{\eps,D,C}((Y/d)L^{-D})$ bases $1\le a\le Y$ in the class,
+\[
+  |N_\Pp(a)-\mathcal A\pi_I|\le \pi_I L^{-D}.
+\]
+Here $K$ depends on the fixed parameters and $\mathcal A$ is
+the Artin constant.
+\end{corollary}
+
+Indeed Proposition~\ref{prop:artin-center} gives
+$\pi_I\asymp H/L\ge X^{1/2}$ for all sufficiently large $X$.
+Apply Theorem~\ref{thm:pool} with $\delta=1/2$ and $D+1$;
+then use the proposition with $D_0=D+3$. This does not assert
+a shorter-window prime number theorem, and the universal
+constant in the center is specific to the whole window.
+
+
+\appendix
+\begingroup\sloppy
+\section{Unconditional Lean 4.36.0 formalization}\label{app:lean}
+
+Theorem~\ref{thm:pool} has been formalized unconditionally in Lean~4.36.0 (release \texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}) purely over Mathlib commit \texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842} (no external analytic number theory library and no Siegel theorem are imported).
+
+The top-level declaration \texttt{Artin.sparse\_pools} in \texttt{src/ArtinSparsePools.lean} is stated completely in standard Lean~4 and Mathlib primitives (\texttt{IsPrimitiveRoot}, \texttt{ZMod}, \texttt{Nat.totient}, \texttt{Finset.Icc}, \texttt{Int.ModEq}, \texttt{Real.log}, \texttt{Filter.atTop}) with explicit $K=1+100{,}000(C+2D)/\delta$ and exceptional-set bound $11(Y/d)(\log X)^{-D}$.
+
+A clean rebuild and whole-project audit (\texttt{WholeAudit.log}: 17 modules, 119 declarations, 107 theorems) confirmed zero \texttt{sorry}, zero custom axioms, and transitive axiom union strictly equal to $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$. The exported proof closure passes empty-environment \texttt{leanchecker --from-export} replay (\texttt{Lean default kernel accepts the solution}, exit code~0):
+\begin{itemize}
+\item Export \texttt{artin-export.jsonl} (211,702,545 bytes, 25,508 theorem records) SHA-256:\\
+\texttt{\scriptsize 8c1a03f311983fc8c2b9a156856be03fabb5e1395763b5dc11dc6491bddaa468}
+\item Offline bundle \texttt{ArtinSparsePools-4.36.0.zip} (34,267,160 bytes) SHA-256:\\
+\texttt{\scriptsize 4ab7e6ebf09a29f2d743e83e2c4eb578c7d419cb837f789983a76a0ec90a0aa1}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{IK}
+H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory},
+AMS Colloquium Publications 53, 2004, Theorem 7.13.
+
+\bibitem{KST}
+O. Klurman, I. E. Shparlinski and J. Ter\"av\"ainen,
+\emph{On Artin's conjecture on average and short character sums},
+Bull. Lond. Math. Soc. \textbf{57} (2025), 2429--2443,
+\href{https://doi.org/10.1112/blms.70103}{doi:10.1112/blms.70103};
+\href{https://arxiv.org/abs/2412.13355}{arXiv:2412.13355}.
+
+\bibitem{Timofeev}
+N. M. Timofeev, \emph{Distribution in the mean of arithmetic
+functions in short intervals in progressions},
+Math. USSR-Izv. \textbf{30} (1988), 315--335,
+\href{https://doi.org/10.1070/IM1988v030n02ABEH001013}{doi:10.1070/IM1988v030n02ABEH001013}.
+\bibitem{OAI029}
+OpenAI, \emph{Primitive roots for every admissible integer base},
+preprint, 4 October 2026, Theorem 1.1,
+\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Primitive-roots-for-every-admissible-integer-base-October-4-2026/primitive-roots-all-integer-bases.pdf}{catalogue family 029}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,160 @@
+\section{Character sums on a retained set of bases}
+
+We use \(L=\log X\), \(\ell=\log L\), \(m=\log\ell\) and
+\(V=\ell^2/m\), taking \(X\) sufficiently large so these quantities
+are positive. The following lemma gives a stronger saving than
+a fixed power of \(L\), at the cost of deleting one small set of
+bases \emph{before} considering any modulus.
+
+\begin{lemma}\label{lem:char-good}
+Fix \(A,E\geq 1\) and \(0<\eta\leq 1\). Put
+\[
+ Q=\lceil 4X^2\rceil,\qquad K_0=1000(A+E+12)/\eta .
+\]
+For all sufficiently large \(X\), uniformly for
+\(\exp(K_0V)\leq Y\leq X/2\), there is a set
+\(G\subseteq[1,Y]\cap\mathbb Z\) such that
+\begin{equation}\label{eq:ac-retained}
+ \#(([1,Y]\cap\mathbb Z)\setminus G)\ll_A Y L^{-A-3}.
+\end{equation}
+Outside a set of at most \(X^\eta\) integer moduli \(q\leq Q\),
+every primitive Dirichlet character modulo \(q\) satisfies
+\begin{equation}\label{eq:ac-chars}
+ \left|\sum_{a\in G}\chi(a)\right|\leq Y\exp(-EV).
+\end{equation}
+The retained bases are independent of \(q\) and of the prime pool.
+\end{lemma}
+
+\begin{proof}
+First, let \(T>1\), let \(W\) be a nonnegative integer, and let
+\(\mathcal U\subseteq[1,T]\cap\mathbb Z\) consist of integers
+with at most \(W\) prime factors counted with multiplicity.
+Set \(j=\lceil 2\log Q/\log T\rceil\), so \(T^j\ge Q^2\).
+Writing \(b(n)\) for the number of ordered representations
+\(n=u_1\cdots u_j\) with \(u_i\in\mathcal U\), we have
+\[
+ \left(\sum_{u\in\mathcal U}\chi(u)\right)^j
+   =\sum_{n\le T^j} b(n)\chi(n),\qquad
+ \sum_n b(n)=|\mathcal U|^j,\qquad b(n)\le j^{jW}.
+\]
+For the last inequality, label the prime occurrences of \(n\);
+assigning each occurrence to one of the \(j\) factors is an
+overcount of the possible factorizations. The primitive
+multiplicative large sieve \cite[Theorem~7.13]{IK} now gives
+\begin{equation}\label{eq:ac-moment}
+ \sum_{q\le Q}\frac{q}{\varphi(q)}
+ \sum_{\chi\bmod q}^{*}
+   \left|\sum_{u\in\mathcal U}\chi(u)\right|^{2j}
+ \ \le\ (Q^2+T^j)\sum_n b(n)^2
+ \ \le\ 2 T^{2j}j^{jW}.
+\end{equation}
+In particular the number of moduli having any such character
+whose sum exceeds \(T\exp(-(E+2)V)\) is at most
+\begin{equation}\label{eq:ac-exc}
+                  2j^{jW}\exp(2(E+2)jV).
+\end{equation}
+No lower bound for \(|\mathcal U|\) is required.
+
+For \(Z\ge1\), write \(\Omega_{>Z}(n)\) for the number of
+prime factors of \(n\) exceeding \(Z\), with multiplicity.
+If \(u>1\) and \(u<p\) for every prime \(p>Z\), the multiplicative
+function \(u^{\Omega_{>Z}(n)}\) has the form \(1*g\),
+where \(g\ge0\), \(g(p^r)=0\) for \(p\le Z,\ r\ge1\), and
+\(g(p^r)=(u-1)u^{r-1}\) otherwise. Consequently
+\begin{equation}\label{eq:ac-rankin}
+ \#\{a\le Y:\Omega_{>Z}(a)>W\}
+ \ \le\ Y u^{-W}
+    \prod_{Z<p\le Y}\left(1+\frac{u-1}{p-u}\right).
+\end{equation}
+Indeed, expand \(1*g\), count multiples by \(Y/d\), and
+extend the resulting nonnegative divisor sum to the indicated
+finite Euler product. All integers indexed by \(a\) here and
+below are positive.
+
+Suppose first that \(\log Y\le\ell^3\). Put
+\[
+ Z=\ell^2,\quad u=\sqrt{\ell},\quad
+ W=\left\lceil4(A+12)\frac{\ell}{m}\right\rceil,\qquad
+ S=\exp(8(A+12)\ell m).
+\]
+Write \(a=s(a)t(a)\), where \(s(a)\) is the largest divisor of
+\(a\) supported on primes at most \(Z\), and \(t(a)\) has no
+prime factor at most \(Z\). Define \(G\) by \(s(a)\le S\) and
+\(\Omega(t(a))\le W\). For \(\gamma=1/(2\log Z)=1/(4m)\),
+\[
+ \#\{a\le Y:s(a)>S\}
+ \ \le\ Y\sum_{\substack{s>S\\p\mid s\Rightarrow p\le Z}}\frac1s
+ \ \le\ Y S^{-\gamma}\prod_{p\le Z}(1-p^{-1+\gamma})^{-1}.
+\]
+For sufficiently large \(X\), \(\gamma\le1/4\) and
+\(p^\gamma\le e^{1/2}\) for \(p\le Z\). Taking logarithms of
+the product bounds it by \(O(\sum_{p\le Z}1/p)=O(m)\),
+where even the sum over all integers suffices. Thus the
+number above is at most \(Y\exp(-2(A+12)\ell+O(m))\).
+The elementary bound \(\sum_{p\le T}\log p\le4T\)
+gives \(\pi(T)\le9T/\log T\) for large \(T\) upon separating
+\(p\le\sqrt T\); partial summation then yields
+\(\sum_{p\le T}1/p\le9\log\log T+O(1)\).
+In \eqref{eq:ac-rankin} the logarithm of the product is therefore
+\(O(\sqrt\ell\,m)=o(\ell)\) since \(\log Y\le\ell^3\).
+The term \(u^{-W}\) contributes at most \(\exp(-2(A+12)\ell)\).
+These prove \eqref{eq:ac-retained} in this case.
+
+For each smooth \(s\le S\), apply \eqref{eq:ac-exc} with
+\(T=Y/s\) and \(\mathcal U=\{t\le T:p\mid t\Rightarrow
+p>Z,\ \Omega(t)\le W\}\). Since
+\(\log S/\log Y=O_A(m^2/(K_0\ell))=o(1)\), one has
+\(T\ge\sqrt Y\). For large \(X\), \(\log Q\le3L\) and
+\(\log T\le L\), giving \(j\le7L/\log T\le14L/\log Y\)
+and \(\log j\le2\ell\).
+We also have \(W\le5(A+12)\ell/m\). It follows that the
+logarithm of the bound in \eqref{eq:ac-exc} is at most
+\[
+ \log2+\frac{140(A+12)+28(E+2)}{K_0}L
+           \ \le\ \log2+\tfrac15\eta L.
+\]
+There are at most \(S\) choices of \(s\), with \(\log S=o(L)\).
+The union therefore has cardinality at most \(X^\eta\).
+Outside it, complete multiplicativity gives
+\[
+ \left|\sum_{a\in G}\chi(a)\right|
+   \le \sum_{\substack{s\le S\\p\mid s\Rightarrow p\le Z}}
+       |\chi(s)|\, (Y/s)\exp(-(E+2)V)
+   \le Y(1+\log S)\exp(-(E+2)V)
+   \le Y\exp(-EV).
+\]
+Here \(\chi(s)=0\) is allowed, and the last inequality uses
+\(V/\ell\longrightarrow\infty\).
+
+If \(\log Y>\ell^3\), do not remove a smooth part.
+Take \(Z=1\), \(u=3/2\),
+\(W=\lceil20(A+12)\ell\rceil\), and \(G=\{a\le Y:\Omega(a)\le W\}\).
+In \eqref{eq:ac-rankin} each factor has logarithm at most
+\(2/p\), so the logarithm of the product is at most
+\(18\ell+O(1)\). Together with
+\(\log(3/2)\ge1/3\) this gives \eqref{eq:ac-retained}.
+With \(T=Y\) and \(\mathcal U=G\), the two terms apart from
+\(\log2\) in the logarithm of \eqref{eq:ac-exc} are respectively
+\[
+ O_A(L/\ell),\qquad O_E(L/(\ell m)).
+\]
+In particular the bound is at most \(X^\eta\) for large \(X\).
+The estimate with threshold \(Y\exp(-(E+2)V)\) is stronger
+than \eqref{eq:ac-chars}. This proves the lemma in both ranges.
+\end{proof}
+
+\paragraph{Why the lower length is sufficient here.}
+Klurman, Shparlinski and Ter\"av\"ainen \cite[Theorems~1.1--1.2]{KST}
+are the source of the product-moment approach. At a fixed
+multiple of their printed lower scale \(\log y\asymp\ell^2/m\),
+direct substitution of their (3.1) gives
+\(\lambda\asymp_D\ell/m\) and
+\(\log(\lambda\log\log(x^2))\sim2m\). The exponent in their
+(1.6) with modulus limit \(x^2\) is then of order \(\ell^2\),
+not \(\ell^2/m\). We do not use that substitution or require
+their full-base character estimate at that scale.
+Lemma~\ref{lem:char-good} uses the separate smooth part to put
+\(W=O_A(\ell/m)\) on the factor that is raised to a moment.
+In exchange, its conclusion is restricted to \(G\).
+In the application, the deleted bases are counted as
+exceptions, not multiplied by character coefficients.

@@ -1,0 +1,113 @@
+\section{The center in a whole prime window}
+
+\begin{proposition}\label{prop:artin-center}
+Fix \(\varepsilon>0\) and \(D_0>0\).
+For \(X^{7/12+\varepsilon}\le H\le X\), set
+\(I=(X,X+H]\) and
+\[
+ \pi_I=\#\{p\in I:p\text{ prime}\},\qquad
+ \mathcal A=\prod_r\left(1-\frac1{r(r-1)}\right)
+\]
+with the product over primes \(r\). Uniformly in these windows,
+\(\pi_I\asymp H/L\) and
+\begin{equation}\label{eq:aw-center}
+ \sum_{p\in I}\frac{\varphi(p-1)}{p-1}
+       =\mathcal A\,\pi_I+O_{\varepsilon,D_0}(H L^{-D_0}).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If the range is nonempty, we may assume
+\(0<\varepsilon\le5/12\). We use the short-interval
+prime-distribution result of Timofeev
+\cite[Corollary to Theorem~1, formula (1), p.~318]{Timofeev}.
+In the notation of that result, for fixed \(7/12<\vartheta<1\)
+and \(y=x^\vartheta\), the relevant consequence is
+\begin{equation}\label{eq:aw-tim}
+ \sum_{b\le yx^{-11/20-1/100}}
+ \max_{(u,b)=1}\ \max_{x/2\le N\le x}\ \max_{0\le h\le y}
+  \left|\sum_{\substack{N<n\le N+h\\n\equiv u\bmod b}}\Lambda(n)
+                   -\frac{h}{\varphi(b)}\right|
+ \ll_{\vartheta,B} y(\log x)^{-B}
+\end{equation}
+for any fixed \(B>0\).
+Here the original parameter \(\delta\) of that corollary
+is \(1/100\). The constants in the result are only needed
+for this fixed \(\vartheta\).
+
+Use \(x=2\lfloor X\rfloor\) and fix
+\(\vartheta=7/12+\varepsilon/2\).
+Then \(y=x^\vartheta=o(H)\), and the modulus limit
+in \eqref{eq:aw-tim} exceeds \(L^U\) for every fixed
+\(U>0\), since \(\vartheta-11/20-1/100>0\).
+For \(0\le h\le H\), the integer points of the prefix
+\((X,X+h]\) are those of
+\((\lfloor X\rfloor,\lfloor X+h\rfloor]\).
+Partition the latter interval into pieces of length
+\(\lfloor y\rfloor\) and at most one shorter piece.
+The initial left endpoint is \(x/2\); every nonempty piece
+starts at an integer \(\le x\), since
+\(\lfloor X+h\rfloor\le\lfloor 2X\rfloor\le x+1\).
+For each modulus and residue, the signed \(\Lambda\)-errors
+add, and each piece is bounded by the corresponding maximum
+in \eqref{eq:aw-tim}.
+There are \(O(H/y+1)\) pieces, and replacing the integral-endpoint
+length by \(h\) costs at most \(1/\varphi(b)\) per modulus.
+Thus with \(T=L^U\),
+\begin{equation}\label{eq:aw-psi}
+ \sum_{b\le T}\ \max_{(u,b)=1}\ \sup_{0\le h\le H}
+  \left|\sum_{\substack{X<n\le X+h\\n\equiv u\bmod b}}\Lambda(n)
+                   -\frac{h}{\varphi(b)}\right|
+       \ll_{\varepsilon,B,U} H L^{-B}.
+\end{equation}
+Using a fixed exponent and the length maximum in this manner
+does not assert uniformity in a varying \(\vartheta\).
+
+Prime powers of exponent at least two in \((X,2X]\)
+have total \(\Lambda\)-mass \(O(X^{1/2}L^2)\).
+Even after summing over \(b\le T\) this is negligible in
+\eqref{eq:aw-psi} for every fixed \(B,U\).
+Remove these powers and apply partial summation with
+\(1/\log t\), using the prefix maximum. This gives
+\begin{equation}\label{eq:aw-pi}
+ \sum_{b\le T}\max_{(u,b)=1}
+  \left|\#\{p\in I:p\equiv u\bmod b\}
+      -\frac{1}{\varphi(b)}\int_X^{X+H}\frac{dt}{\log t}\right|
+       \ll_{\varepsilon,B,U} H L^{-B-1}.
+\end{equation}
+In particular the term \(b=1\) implies
+\(\pi_I=\int_X^{X+H}dt/\log t+O_{\varepsilon,B}(H L^{-B-1})\)
+and \(\pi_I\asymp H/L\).
+
+Finally use the identity
+\(\varphi(p-1)/(p-1)=\sum_{b\mid p-1}\mu(b)/b\).
+The total cost of keeping only \(b\le T\) is bounded by
+\[
+ \sum_{T<b\le2X}\frac1b\left(\frac Hb+1\right)
+                       \ll H/T+L ;
+\]
+this counts integers in classes, not primes in long
+intervals in place of primes in short ones.
+For \(b\le T\) use \eqref{eq:aw-pi} with \(u=1\).
+The absolutely convergent series
+\(\sum_{b\ge1}\mu(b)/(b\varphi(b))\) equals \(\mathcal A\),
+and its tail is \(O(T^{-1/2})\).
+For instance \(b/\varphi(b)\le2^{\omega(b)}\ll b^{1/2}\)
+by splitting the prime factors at \(4\).
+Taking \(U,B\) sufficiently large in terms of \(D_0\) proves
+\eqref{eq:aw-center}.
+\end{proof}
+
+For comparison with a direct character expansion on dense pools,
+the elementary divisor hyperbola bound
+\[
+ \sum_{X<p\le X+H}2^{\omega(p-1)}
+ \ \le\ \sum_{X<n\le X+H}\tau(n-1)
+ \ \ll\ H L+\sqrt X
+\]
+follows by counting divisors not exceeding \(\sqrt{2X}\).
+Thus any subset of a fixed positive proportion of the primes
+in \(I\) satisfies an \(L^{O(1)}\) mean bound on the untruncated
+character norms. The argument for arbitrary pools does not
+assume that bound, and a selected subset need not have the
+same center as the whole window.

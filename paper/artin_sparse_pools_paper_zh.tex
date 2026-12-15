@@ -1,0 +1,135 @@
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\B}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\title{\bfseries 短底数尺度下稀疏素数族上的平均本原根定理\\[4pt]
+\large （中文译本 --- Lean~4.36.0 无条件形式化验证版）}
+\author{研究手稿 --- 英文原稿配套中文译本}
+\date{2026 年 12 月 15 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+对任意固定 $\delta>0$，我们在 $(X,2X]$ 内\emph{任意}至少包含 $X^\delta$ 枚素数的稀疏素数池 $\Pp$ 上建立平均 Artin 本原根渐近估计。底数取自长度低至 $\exp(C(\log\log X)^2/\log\log\log X)$ 的极短初始区间，且允许限制在多对数模的任意同余类中。主项中心取所选素数池的精确本原根密度和 $\sum_{p\in\Pp}\varphi(p-1)/(p-1)$。证明结合了公共保留底数集上的高阶字符和估计与本原根指示函数的截断容斥筛，从而无需对所选素数的 $p-1$ 除数规模作任何假设。在完整短素窗 $H\ge X^{7/12+\varepsilon}$ 上，结合 Timofeev 定理可将中心进一步替换为 $\mathcal A\pi_I$。
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{形式化验证状态与贡献说明。}
+主定理（定理~\ref{thm:pool}：稀疏素数池与短底数尺度 $\log Y\ge K\ell^2/m$ 下的平均本原根定理，其中 $\ell=\log\log X$、$m=\log\log\log X$，带显式常数 $K=1+100{,}000(C+2D)/\delta$ 与例外集常数 $11$）已在 \textbf{Lean~4.36.0} 中纯基于 Mathlib 无条件形式化（共 17 个模块、119 条声明、107 条定理，零外部解析数论库、零 Siegel 定理、零 \texttt{sorry}、零自定义公理；传递公理严格为 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）。导出的 25,508 条定理闭包已通过空环境独立 \texttt{leanchecker}（\texttt{--from-export}）内核重放（见附录~\ref{app:lean}）。推论~\ref{cor:window}（完整短窗上用 Timofeev 定理替换为 Artin 常数 $\mathcal A$）目前为论文级推论。
+\endgroup
+
+\smallskip\noindent
+本研究通过人机协作完成。核心数学证明与 Lean~4 形式化\textbf{主要由 AI 系统（GPT-6.3-Astra，经由 Dots 与 Codex）完成}，纯基于 Mathlib；Gemini~4~Neon（Antigravity）协助完成了顶层陈述与公理审计、复验包封装、英文稿修订与本中文译本整理。人类作者负责选题、工作流编排、独立复验与学术诚信审核，并对公开发布的成果承担责任。
+
+\section{主定理与文献对照}
+记 $L=\log X$、$\ell=\log L$、$m=\log\ell$、$V=\ell^2/m$。对素数集 $\Pp\subset(X,2X]$，定义
+\[
+ I_p(a)=\one_{\{a\bmod p\text{ 为本原根}\}},\qquad
+ N_\Pp(a)=\sum_{p\in\Pp}I_p(a),\qquad
+ B_p=\frac{\varphi(p-1)}{p-1},\qquad
+ B_\Pp=\sum_{p\in\Pp}B_p.
+\]
+
+\begin{theorem}\label{thm:pool}
+固定 $D\ge 1$、$C\ge 0$ 与 $0<\delta<1$。存在常数 $K=K(D,C,\delta)>0$（形式化证明中可显式取 $K=1+100{,}000(C+2D)/\delta$），使得对一切充分大的 $X$、一切满足 $\exp(KV)\le Y\le X/2$ 的实数 $Y$ 以及一切满足 $|\Pp|\ge X^\delta$ 的素数池 $\Pp\subset(X,2X]$，对任意正整数 $d\le L^C$ 与任意剩余类 $c\bmod d$，在 $1\le a\le Y$、$a\equiv c\pmod d$ 的整数底数中，除至多 $O_{D,C,\delta}((Y/d)L^{-D})$ 个例外（形式化证明中常数可取 $11$）外，均有
+\[
+ |N_\Pp(a)-B_\Pp|\le |\Pp|L^{-D}.
+\]
+对 $c$ 不要求与 $d$ 互素；例外底数集允许依赖所选素数池 $\Pp$。
+\end{theorem}
+
+当 $\Pp$ 取初始区间内的全部素数时，Klurman--Shparlinski--Ter\"av\"ainen \cite[Theorem~1.1]{KST} 在同阶底数尺度下给出了以 $\mathcal A\pi(X)$ 为中心的平均估计。定理~\ref{thm:pool} 的推进在于：（1）素数池可以是\emph{任意}预先指定的至少 $X^\delta$ 枚素数的稀疏子集，完全不假设 $p-1$ 具有典型除数分布；（2）不引用 \cite{KST} 作为黑箱，而是通过独立保留底数集 $G$ 与光滑部分离，直接绕开了直接套用 \cite{KST} 中 (3.1) 与 (1.6) 式时在 $Q=X^2$ 处会退化为 $\ell^2$ 而非 $\ell^2/m$ 的障碍；（3）允许底数限制在多对数模 $d\le L^C$ 的任意同余类上。与 OpenAI 独立发布的固定底数稿 \cite{OAI029} 不同，本文是对变化底数作平均，不宣称单个固定底数或对所有事后选择的素数池同时有效的单一好底数集。
+
+\section{公共保留底数集上的字符和估计}
+\begin{lemma}\label{lem:char-good}
+固定 $A,E\ge 1$ 与 $0<\eta\le 1$，令 $Q=\lceil 4X^2\rceil$、$K_0=1000(A+E+12)/\eta$。对充分大的 $X$，关于 $\exp(K_0V)\le Y\le X/2$ 一致存在与模数 $q$ 及素数池无关的保留底数集 $G\subseteq[1,Y]\cap\Z$，满足
+\[
+ \#(([1,Y]\cap\Z)\setminus G)\ll_A YL^{-A-3},
+\]
+且除至多 $X^\eta$ 个例外模数 $q\le Q$ 外，每个模 $q$ 的本原 Dirichlet 特征 $\chi$ 都满足
+\[
+ \left|\sum_{a\in G}\chi(a)\right|\le Y\exp(-EV).
+\]
+\end{lemma}
+
+\noindent\textit{证明要点。}
+对任意仅含至多 $W$ 个素因子（计重数）的整数集合 $\mathcal U\subseteq[1,T]$，取 $j=\lceil 2\log Q/\log T\rceil$ 并对 $j$ 次幂应用本原乘法大筛 \cite[Theorem~7.13]{IK}，得到字符和超过 $T\exp(-(E+2)V)$ 的例外模数个数不超过 $2j^{jW}\exp(2(E+2)jV)$。关键技巧在于当 $\log Y\le \ell^3$ 时，将每个底数分解为 $a=s(a)t(a)$（$s(a)$ 为 $\le Z=\ell^2$ 的光滑部，$t(a)$ 为 $>Z$ 的粗糙部），只保留 $s(a)\le S=\exp(8(A+12)\ell m)$ 且 $\Omega(t(a))\le W=\lceil 4(A+12)\ell/m\rceil$ 的底数进入 $G$。利用 Rankin 技巧控制被弃底数比例不超过 $O_A(YL^{-A-3})$；而对每个固定 $s\le S$ 令 $T=Y/s$，粗糙部因子数仅 $O_A(\ell/m)$，代入例外模数上界并就 $s\le S$ 取并即得总例外模数不超过 $X^\eta$。当 $\log Y>\ell^3$ 时无需分离光滑部，直接限制 $\Omega(a)\le \lceil 20(A+12)\ell\rceil$ 即可。
+
+\section{本原根截断容斥筛与方差估计}
+对素数 $p$，记 $\mathcal R_p$ 为 $p-1$ 的不同素因子集合，在 $G_p=(\Z/p\Z)^\times$ 上令 $x_r(a)=\one_{\{a\in G_p^r\}}$。由循环群结构，
+\[
+ I_p(a)=\prod_{r\in\mathcal R_p}(1-x_r(a)),\qquad
+ \prod_{r\in S}x_r(a)=\frac1e\sum_{\chi^e=\chi_0}\chi(a)\quad\Big(e=\prod_{r\in S}r\Big),
+\]
+每个交集指示函数的特征系数 $\ell^1$ 范数恰为 $1$、均值为 $1/e$。取 $B=10+3D+C$ 与偶数 $J=2\lceil 8B\ell/m\rceil$，构造相邻 Bonferroni 多项式：
+\[
+ U_p=\sum_{|S|\le J}(-1)^{|S|}\prod_{r\in S}x_r,\qquad
+ V_p=\sum_{|S|=J+1}\prod_{r\in S}x_r,\qquad
+ U_p-V_p\le I_p\le U_p.
+\]
+即使所选素数的 $p-1$ 拥有极多小素因子，由 Mertens 倒数和估计总有 $\mu_p=\sum_{r\in\mathcal R_p}1/r\le 3m$，从而截断误差满足 $\E_p V_p\le \mu_p^{J+1}/(J+1)!\le L^{-8B}$，而 $U_p,V_p$ 的特征系数 $\ell^1$ 范数均不超过 $(1+|\mathcal R_p|)^{J+1}\le \exp(40BV)$。
+
+在引理~\ref{lem:char-good} 中取 $A=3B$、$E=200B$、$\eta=\delta/8$，得到保留底数集 $\G$（弃去底数 $O(YL^{-3B})$）与例外模数集 $\B$（$|\B|\ll X^{\delta/8}$）。对一切 $p,q,pq\notin\B$（$p\ne q$），由于 $Y<X<p$ 且非主素模特征的乘积导子恰为 $pq$，特征和上界立刻给出
+\[
+ \E_\G I_p=B_p+O(L^{-8B}),\qquad \E_\G(I_pI_q)=B_pB_q+O(L^{-8B}).
+\]
+对对角项及涉及 $\B$ 的至多 $2|\Pp||\B|+2|\B|$ 个坏素数对直接使用平凡界 $0\le I_p,I_pI_q\le 1$，结合 $|\Pp|\ge X^\delta$ 即得二阶中心矩
+\[
+ \E_\G|N_\Pp-B_\Pp|^2\ll |\Pp|^2 L^{-8B}.
+\]
+应用 Chebyshev 不等式并加回被弃底数，整个 $[1,Y]$ 上的例外底数不超过 $O(YL^{-3B})$。由于 $d\le L^C$ 且 $3B\ge C+D$，限制到任意同余类 $a\equiv c\pmod d$ 后例外个数仍不超过 $O((Y/d)L^{-D})$，从而证毕定理~\ref{thm:pool}（且同样适用于任意确定性权重 $0\le w_p\le 1$ 满足 $\sum w_p\ge X^\delta$）。
+
+\section{完整短素窗上的 Artin 常数中心（论文级推论）}
+\begin{proposition}\label{prop:artin-center}
+固定 $\varepsilon>0$ 与 $D_0>0$。对任意短窗 $I=(X,X+H]$（$X^{7/12+\varepsilon}\le H\le X$），记 $\pi_I=\#\{p\in I\}$、Artin 常数 $\mathcal A=\prod_r(1-\frac{1}{r(r-1)})$，则一致有 $\pi_I\asymp H/L$ 且
+\[
+ \sum_{p\in I}\frac{\varphi(p-1)}{p-1}=\mathcal A\pi_I+O_{\varepsilon,D_0}(HL^{-D_0}).
+\]
+\end{proposition}
+
+\begin{corollary}\label{cor:window}
+固定 $\varepsilon>0$、$D\ge 1$ 与 $C\ge 0$。对 $X^{7/12+\varepsilon}\le H\le X$ 与 $\exp(KV)\le Y\le X/2$，记 $\Pp=\{p\in(X,X+H]\}$。对任意 $d\le L^C$ 及 $c\bmod d$，除至多 $O_{\varepsilon,D,C}((Y/d)L^{-D})$ 个底数 $1\le a\le Y$（$a\equiv c\pmod d$）外，均有 $|N_\Pp(a)-\mathcal A\pi_I|\le \pi_I L^{-D}$。
+\end{corollary}
+
+命题~\ref{prop:artin-center} 由 Timofeev 短区间等差级数素数分布定理 \cite[Corollary to Theorem~1]{Timofeev} 对 $b\le L^U$ 求和并截断 $\varphi(p-1)/(p-1)=\sum_{b\mid p-1}\mu(b)/b$ 导出，进而与定理~\ref{thm:pool}（取 $\delta=1/2$）合并即得推论~\ref{cor:window}。
+
+\appendix
+\begingroup\sloppy
+\section{Lean 4.36.0 无条件形式化验证清单}\label{app:lean}
+
+定理~\ref{thm:pool} 已在 Lean~4.36.0（\texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}）上纯基于 Mathlib（\texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}）完成无条件形式化，不导入任何外部解析数论仓库，不使用 Siegel 定理。
+
+顶层定理 \texttt{Artin.sparse\_pools} 位于 \texttt{src/ArtinSparsePools.lean}，完全以标准 Lean~4 与 Mathlib 原语陈述（\texttt{IsPrimitiveRoot}、\texttt{ZMod}、\texttt{Nat.totient}、\texttt{Finset.Icc}、\texttt{Int.ModEq}、\texttt{Real.log}、\texttt{Filter.atTop}），给出显式阈值 $K=1+100{,}000(C+2D)/\delta$ 与例外集常数 $11$。
+
+全部 17 个模块（119 条声明、107 条定理）经完整无缓存复编与全库公理审计，确认零 \texttt{sorry}、零自定义公理，传递公理严格为 $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$。导出文件已通过空环境独立 \texttt{leanchecker --from-export} 回放（返回 \texttt{Lean default kernel accepts the solution}，退出码 0）：
+\begin{itemize}
+\item 导出闭包 \texttt{artin-export.jsonl}（211,702,545 字节，25,508 条定理）SHA-256：\\
+\texttt{\scriptsize 8c1a03f311983fc8c2b9a156856be03fabb5e1395763b5dc11dc6491bddaa468}
+\item 离线复验包 \texttt{ArtinSparsePools-4.36.0.zip}（34,267,160 字节）SHA-256：\\
+\texttt{\scriptsize 4ab7e6ebf09a29f2d743e83e2c4eb578c7d419cb837f789983a76a0ec90a0aa1}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{IK} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publications 53, 2004, Theorem 7.13.
+\bibitem{KST} O. Klurman, I. E. Shparlinski and J. Ter\"av\"ainen, \emph{On Artin's conjecture on average and short character sums}, Bull. Lond. Math. Soc. \textbf{57} (2025), 2429--2443, \href{https://arxiv.org/abs/2412.13355}{arXiv:2412.13355}.
+\bibitem{Timofeev} N. M. Timofeev, \emph{Distribution in the mean of arithmetic functions in short intervals in progressions}, Math. USSR-Izv. \textbf{30} (1988), 315--335.
+\bibitem{OAI029} OpenAI, \emph{Primitive roots for every admissible integer base}, preprint, 4 October 2026, Theorem 1.1.
+\end{thebibliography}
+\end{document}
